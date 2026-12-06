@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!--
+      GitHub Pages compresses the files itself and never serves precompressed .br and .gz copies,
+      so the library makes none, like the calculators.
+    -->
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+    <!-- For CalcKitHost, which starts the app in the browser. -->
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CalcKit.Core\CalcKit.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    The folders of the project are also its namespaces. The plain C# classes are available in every file,
+    the components (Cards, Charts, Components, Layout) through _Imports.razor, because Razor only finds
+    components there.
+  -->
+  <ItemGroup>
+    <Using Include="CalcKit.Core" />
+    <Using Include="CalcKit.Web.Inputs" />
+    <Using Include="CalcKit.Web.Navigation" />
+    <Using Include="CalcKit.Web.Sharing" />
+  </ItemGroup>
+
+  <!--
+    The files in wwwroot are served under _content/CalcKit.Web/. The scripts get a fingerprint in their file name,
+    like the files of Blazor itself, so after a deploy the browser never mixes an old script with the new C# code.
+    index.html refers to them as _content/CalcKit.Web/js/navigation#[.{fingerprint}].js.
+    calc-kit.css has no fingerprint, because the placeholder does not work in a <link>. Instead, the deploy
+    workflow adds the commit to its address, which has the same effect.
+  -->
+  <ItemGroup>
+    <StaticWebAssetFingerprintPattern Include="CalcKitScripts" Pattern="*.js" Expression="#[.{fingerprint}]!" />
+  </ItemGroup>
+
+</Project>

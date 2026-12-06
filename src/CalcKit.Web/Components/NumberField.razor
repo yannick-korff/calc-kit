@@ -1,0 +1,90 @@
+@*
+    A number input with its label and, if the card gives units, the select box of the unit next to it. Every number
+    field of a card looks and behaves the same: a decimal keyboard on phones, and the card calculates on every key.
+    Used like this:
+    <NumberField Label="Frequency f" @bind-Text="frequencyText" Units="RfUnits.Frequency" @bind-Unit="frequencyUnit" Changed="Calculate" />
+    An index in the label is written with "_", as in "Corner f_c", and is lowered.
+*@
+<label class="@LabelClass">
+    @if (Label.Contains('_'))
+    {
+        <SubscriptText Text="@Label" />
+    }
+    else
+    {
+        @Label
+    }
+    <input inputmode="decimal" list="@List" placeholder="@Placeholder" disabled="@Disabled" value="@Text" @oninput="OnInput" />
+</label>
+@if (Units is not null)
+{
+    <UnitSelect Units="Units" Value="@Unit" ValueChanged="OnUnitChanged" Label="@UnitLabel" />
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    /// <summary>
+    /// The text in the field, as the user typed it. The card reads it with InputReader.
+    /// </summary>
+    [Parameter]
+    public string Text { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> TextChanged { get; set; }
+
+    /// <summary>
+    /// The units of the select box next to the field, or null for a field without one.
+    /// </summary>
+    [Parameter]
+    public UnitOption[]? Units { get; set; }
+
+    /// <summary>
+    /// The symbol of the selected unit, for example "MHz".
+    /// </summary>
+    [Parameter]
+    public string Unit { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> UnitChanged { get; set; }
+
+    [Parameter]
+    public string UnitLabel { get; set; } = "Unit";
+
+    /// <summary>
+    /// The id of a datalist with suggestions, for example common mains voltages.
+    /// </summary>
+    [Parameter]
+    public string? List { get; set; }
+
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>
+    /// A class for the label, for example "narrow" for a short field in a row of a list.
+    /// </summary>
+    [Parameter]
+    public string? LabelClass { get; set; }
+
+    /// <summary>
+    /// Called after the text or the unit has changed, usually Calculate of the card.
+    /// </summary>
+    [Parameter]
+    public EventCallback Changed { get; set; }
+
+    private async Task OnInput(ChangeEventArgs args)
+    {
+        await TextChanged.InvokeAsync(args.Value?.ToString() ?? "");
+        await Changed.InvokeAsync();
+    }
+
+    private async Task OnUnitChanged(string unit)
+    {
+        await UnitChanged.InvokeAsync(unit);
+        await Changed.InvokeAsync();
+    }
+}

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CalcKit.Core/CalcKit.Core.csproj" />
+    <Project Path="src/CalcKit.Testing/CalcKit.Testing.csproj" />
+    <Project Path="src/CalcKit.Web/CalcKit.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CalcKit.Core.Tests/CalcKit.Core.Tests.csproj" />
+    <Project Path="tests/CalcKit.Web.Tests/CalcKit.Web.Tests.csproj" />
+  </Folder>
+</Solution>

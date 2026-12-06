@@ -1,0 +1,72 @@
+@using System.Globalization
+@typeparam TValue
+@*
+    A select box with its label. The card gives the options, and the value can be an enum or a string. Used like this:
+    <ChoiceField Label="Response" @bind-Value="response" Changed="Calculate">
+        <option value="@StepResponse.SinglePole">One pole (0.35)</option>
+        <option value="@StepResponse.Flat">Flat (0.45)</option>
+    </ChoiceField>
+    An index in the label is written with "_", as in "Corner f_c", and is lowered.
+*@
+<label class="@LabelClass">
+    @if (Label.Contains('_'))
+    {
+        <SubscriptText Text="@Label" />
+    }
+    else
+    {
+        @Label
+    }
+    <select value="@Format(Value)" disabled="@Disabled" @onchange="OnChange">
+        @ChildContent
+    </select>
+</label>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    public TValue Value { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<TValue> ValueChanged { get; set; }
+
+    /// <summary>
+    /// The options, each with a value that the value converts to, for example value="@Direction.Forward".
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public string? LabelClass { get; set; }
+
+    /// <summary>
+    /// Called after the value has changed, usually Calculate of the card.
+    /// </summary>
+    [Parameter]
+    public EventCallback Changed { get; set; }
+
+    /// <summary>
+    /// The value as the option writes it: an enum by its name, everything else as Blazor formats it.
+    /// </summary>
+    private static string? Format(TValue value)
+    {
+        return value is Enum ? value.ToString() : BindConverter.FormatValue(value, CultureInfo.InvariantCulture)?.ToString();
+    }
+
+    /// <summary>
+    /// A value that does not convert, for example from an edited page, is ignored, as with @bind.
+    /// </summary>
+    private async Task OnChange(ChangeEventArgs args)
+    {
+        if (BindConverter.TryConvertTo(args.Value, CultureInfo.InvariantCulture, out TValue? value))
+        {
+            await ValueChanged.InvokeAsync(value!);
+            await Changed.InvokeAsync();
+        }
+    }
+}

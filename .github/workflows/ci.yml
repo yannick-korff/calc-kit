@@ -1,0 +1,30 @@
+# Runs the tests of calc-kit itself. The contract tests in CalcKit.Testing run in the calculators,
+# which test against their own pinned version of calc-kit.
+
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Run unit tests
+        run: dotnet test CalcKit.slnx --configuration Release

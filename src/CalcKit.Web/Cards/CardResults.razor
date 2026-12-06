@@ -1,0 +1,26 @@
+@*
+    The message line and the results of a card. The results show while the inputs are valid, and after an invalid
+    input they stay greyed out until the next valid one. Used at the end of the markup of a card:
+    <CardResults Of="this">
+        <div class="result-groups"> … </div>
+    </CardResults>
+*@
+<CardMessage Error="@Of.errorMessage" Warning="@Of.warningMessage" />
+
+@if (Of.ShowResults)
+{
+    <div class="@Of.ResultsClass">
+        @ChildContent
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// The card itself, as "this".
+    /// </summary>
+    [Parameter, EditorRequired]
+    public CalculatorCard Of { get; set; } = null!;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="bunit" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="CalcKit.Core" />
+    <Using Include="CalcKit.Web" />
+    <Using Include="CalcKit.Web.Cards" />
+    <Using Include="CalcKit.Web.Components" />
+    <Using Include="CalcKit.Web.Inputs" />
+    <Using Include="CalcKit.Web.Layout" />
+    <Using Include="CalcKit.Web.Navigation" />
+    <Using Include="CalcKit.Web.Pages" />
+    <Using Include="CalcKit.Web.Sharing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CalcKit.Web\CalcKit.Web.csproj" />
+  </ItemGroup>
+
+</Project>

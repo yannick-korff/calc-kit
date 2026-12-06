@@ -1,0 +1,31 @@
+@*
+    A check box with its label behind it. Used like this:
+    <CheckField Label="Preamplifier" @bind-Value="hasPreamplifier" Changed="Calculate" />
+*@
+<label class="checkbox">
+    <input type="checkbox" checked="@Value" @onchange="OnChange" />
+    @Label
+</label>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    public bool Value { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Called after the box has been checked or cleared, usually Calculate of the card.
+    /// </summary>
+    [Parameter]
+    public EventCallback Changed { get; set; }
+
+    private async Task OnChange(ChangeEventArgs args)
+    {
+        await ValueChanged.InvokeAsync(args.Value is true);
+        await Changed.InvokeAsync();
+    }
+}

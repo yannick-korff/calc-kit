@@ -1,0 +1,91 @@
+<Project>
+
+  <!--
+    The settings that every project of a calculator shares. Directory.Build.props of the calculator imports this file
+    after it has set CalcKitRoot. The kind of a project comes from its name, as in the README of calc-kit:
+    X.Core, X.Web, X.Core.Tests and X.Web.Tests. A project file then only names its own project and namespaces.
+  -->
+  <PropertyGroup>
+    <CalcKitProjectKind Condition="$(MSBuildProjectName.EndsWith('.Web.Tests'))">WebTests</CalcKitProjectKind>
+    <CalcKitProjectKind Condition="$(MSBuildProjectName.EndsWith('.Core.Tests'))">CoreTests</CalcKitProjectKind>
+    <CalcKitProjectKind Condition="$(MSBuildProjectName.EndsWith('.Web'))">Web</CalcKitProjectKind>
+    <CalcKitProjectKind Condition="$(MSBuildProjectName.EndsWith('.Core'))">Core</CalcKitProjectKind>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Core: the formulas. The shared helpers (Guard, Decibel, StandardValue, Phasor, …) are available in every file. -->
+  <ItemGroup Condition="'$(CalcKitProjectKind)' == 'Core'">
+    <ProjectReference Include="$(CalcKitRoot)src\CalcKit.Core\CalcKit.Core.csproj" />
+    <Using Include="CalcKit.Core" />
+  </ItemGroup>
+
+  <!-- Web: the Blazor app. -->
+  <PropertyGroup Condition="'$(CalcKitProjectKind)' == 'Web'">
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+
+    <!--
+      All numbers are read and written with a decimal point, independent of the browser language
+      (see NumberFormatting.cs). So the app needs no language data, which saves about 200 KB per first visit.
+    -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+
+    <!--
+      GitHub Pages compresses the files itself and never serves the precompressed .br and .gz copies.
+      Without them, the upload is smaller, and no stale copy of index.html with the old base path is left.
+    -->
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+
+  <!--
+    The plain C# classes of calc-kit are available in every file, the components (Cards, Charts, Components, Layout)
+    through _Imports.razor of the calculator, because Razor only finds components there.
+  -->
+  <ItemGroup Condition="'$(CalcKitProjectKind)' == 'Web'">
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
+    <ProjectReference Include="$(CalcKitRoot)src\CalcKit.Web\CalcKit.Web.csproj" />
+    <Using Include="CalcKit.Core" />
+    <Using Include="CalcKit.Web" />
+    <Using Include="CalcKit.Web.Cards" />
+    <Using Include="CalcKit.Web.Charts" />
+    <Using Include="CalcKit.Web.Components" />
+    <Using Include="CalcKit.Web.Inputs" />
+    <Using Include="CalcKit.Web.Navigation" />
+    <Using Include="CalcKit.Web.Sharing" />
+  </ItemGroup>
+
+  <!-- Both test projects. -->
+  <PropertyGroup Condition="'$(CalcKitProjectKind)' == 'CoreTests' Or '$(CalcKitProjectKind)' == 'WebTests'">
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(CalcKitProjectKind)' == 'CoreTests' Or '$(CalcKitProjectKind)' == 'WebTests'">
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <Using Include="Xunit" />
+    <Using Include="CalcKit.Core" />
+  </ItemGroup>
+
+  <!-- Web tests: bUnit and the contract tests of calc-kit. -->
+  <ItemGroup Condition="'$(CalcKitProjectKind)' == 'WebTests'">
+    <PackageReference Include="bunit" />
+    <ProjectReference Include="$(CalcKitRoot)src\CalcKit.Testing\CalcKit.Testing.csproj" />
+    <Using Include="CalcKit.Web" />
+    <Using Include="CalcKit.Web.Cards" />
+    <Using Include="CalcKit.Web.Charts" />
+    <Using Include="CalcKit.Web.Components" />
+    <Using Include="CalcKit.Web.Layout" />
+    <Using Include="CalcKit.Web.Pages" />
+    <Using Include="CalcKit.Web.Inputs" />
+    <Using Include="CalcKit.Web.Navigation" />
+    <Using Include="CalcKit.Web.Sharing" />
+  </ItemGroup>
+
+</Project>

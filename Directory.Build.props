@@ -1,0 +1,8 @@
+<Project>
+
+  <!--
+    Stops the search for further Directory.Build.props files here. As a submodule, calc-kit lies inside a calculator
+    (lib/calc-kit), and without this file its projects would get the settings of the calculator's projects.
+  -->
+
+</Project>

@@ -1,0 +1,28 @@
+@using System.Reflection
+@*
+    The root component of every calculator: the router with the start page, the layout and the page for unknown
+    addresses from calc-kit. It also searches the assemblies of the cards, so a calculator can add a page of its own.
+    CalcKitHost.RunAsync puts it into index.html at #app.
+*@
+@inject CalcKitOptions Options
+
+<Router AppAssembly="@typeof(CalcKitApp).Assembly" AdditionalAssemblies="additionalAssemblies"
+        NotFoundPage="typeof(CalcKit.Web.Pages.NotFound)">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+</Router>
+
+@code {
+    private Assembly[] additionalAssemblies = [];
+
+    protected override void OnInitialized()
+    {
+        additionalAssemblies = Options.Catalog.All
+            .Select(card => card.ComponentType.Assembly)
+            .Where(assembly => assembly != typeof(CalcKitApp).Assembly)
+            .Distinct()
+            .ToArray();
+    }
+}

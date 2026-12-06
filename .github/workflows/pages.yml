@@ -1,0 +1,116 @@
+# The shared test and deploy workflow of the calculators. A calculator calls it from its own pages.yml:
+#
+#   jobs:
+#     pages:
+#       permissions:
+#         contents: read
+#         pages: write
+#         id-token: write
+#       uses: yannick-korff/calc-kit/.github/workflows/pages.yml@v1.0.0
+#       with:
+#         solution: EeCalc.slnx
+#         web-project: src/EeCalc.Web/EeCalc.Web.csproj
+#
+# The app is only published if all tests pass. Pull requests are tested but not published.
+# The github context (event, branch, commit, repository) is the one of the calculator.
+
+name: Test and deploy a calculator
+
+on:
+  workflow_call:
+    inputs:
+      solution:
+        description: The solution with all projects and tests of the calculator, for example EeCalc.slnx.
+        type: string
+        required: true
+      web-project:
+        description: The Blazor project to publish, for example src/EeCalc.Web/EeCalc.Web.csproj.
+        type: string
+        required: true
+
+# Only reading by default. The rights to publish are given to the deploy job alone,
+# so the tests of a pull request run without them.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # The shared base comes as the git submodule lib/calc-kit.
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      # The SDK version comes from global.json, so every run builds with the same SDK.
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Run unit tests
+        run: dotnet test ${{ inputs.solution }} --configuration Release
+
+  build:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Publish the Blazor app
+        run: dotnet publish ${{ inputs.web-project }} --configuration Release --output publish
+
+      # GitHub Pages serves the app from a sub path like /ee-calc/ instead of /.
+      # Blazor loads its files relative to the base path, so it has to match the repository name.
+      # sed changes nothing if the tag in index.html is written differently. Without the grep check,
+      # the site would be published and only show the loading circle.
+      - name: Set the base path to the repository name
+        run: |
+          sed -i 's|<base href="/" />|<base href="/${{ github.event.repository.name }}/" />|' publish/wwwroot/index.html
+          grep -q '<base href="/${{ github.event.repository.name }}/" />' publish/wwwroot/index.html
+
+      # The style sheets keep their names, because the fingerprint placeholder of .NET does not work in a <link>.
+      # The commit in the address makes them new files for the browser after every deploy, so no old
+      # copy from the cache is mixed with the new page. grep fails the step if sed found nothing.
+      - name: Load the new style sheets after every deploy
+        run: |
+          for sheet in _content/CalcKit.Web/css/calc-kit.css css/app.css; do
+            sed -i "s|href=\"$sheet\"|href=\"$sheet?v=${{ github.sha }}\"|" publish/wwwroot/index.html
+            grep -q "href=\"$sheet?v=${{ github.sha }}\"" publish/wwwroot/index.html
+          done
+
+      # GitHub Pages shows 404.html for unknown paths. A copy of index.html lets Blazor
+      # handle these paths itself, so a reload on a sub page still works.
+      - name: Add a fallback page for unknown paths
+        run: cp publish/wwwroot/index.html publish/wwwroot/404.html
+
+      # A site published by a workflow is not processed by Jekyll, so the folders "_framework"
+      # and "_content" are served as they are, without a .nojekyll file.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: publish/wwwroot
+
+  # A separate job, because deploy-pages in the same job often does not find the artifact
+  # uploaded before it (https://github.com/actions/deploy-pages/issues/451).
+  # A failed deploy can then be re-run alone without building again.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
