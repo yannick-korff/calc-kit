@@ -483,6 +483,3 @@ $RECYCLE.BIN/
 
 # Local Claude Code settings, not part of the project
 .claude/
-
-# Local clones of the calculators. Each is its own repo and uses calc-kit as a submodule.
-calculators/
